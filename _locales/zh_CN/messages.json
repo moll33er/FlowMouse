@@ -502,5 +502,33 @@
     "syncDownloaded": {
         "message": "已从云端下载配置",
         "description": "Config downloaded message"
+    },
+    "gestureButton": {
+        "message": "手势触发按键",
+        "description": "Gesture trigger button"
+    },
+    "gestureButtonDesc": {
+        "message": "点击监听按钮后按下鼠标按键",
+        "description": "Click capture button then press mouse button"
+    },
+    "captureButtonText": {
+        "message": "点击监听",
+        "description": "Click to capture"
+    },
+    "capturing": {
+        "message": "请按下鼠标按键...",
+        "description": "Press mouse button..."
+    },
+    "leftButton": {
+        "message": "左键",
+        "description": "Left mouse button"
+    },
+    "middleButton": {
+        "message": "中键",
+        "description": "Middle mouse button"
+    },
+    "rightButton": {
+        "message": "右键",
+        "description": "Right mouse button"
     }
 }

@@ -502,5 +502,33 @@
     "syncDownloaded": {
         "message": "Settings downloaded from cloud",
         "description": "Config downloaded message"
+    },
+    "gestureButton": {
+        "message": "Gesture Trigger Button",
+        "description": "Gesture trigger button"
+    },
+    "gestureButtonDesc": {
+        "message": "Click capture button then press mouse button",
+        "description": "Click capture button then press mouse button"
+    },
+    "captureButtonText": {
+        "message": "Capture",
+        "description": "Click to capture"
+    },
+    "capturing": {
+        "message": "Press mouse button...",
+        "description": "Press mouse button..."
+    },
+    "leftButton": {
+        "message": "Left",
+        "description": "Left mouse button"
+    },
+    "middleButton": {
+        "message": "Middle",
+        "description": "Middle mouse button"
+    },
+    "rightButton": {
+        "message": "Right",
+        "description": "Right mouse button"
     }
 }

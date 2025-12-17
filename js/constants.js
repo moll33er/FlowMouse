@@ -65,7 +65,8 @@
         trailColor: '#4285f4',
         trailWidth: 5,
         blacklist: [],
-        lastSyncTime: null
+        lastSyncTime: null,
+        gestureButton: 2
     };
     window.GestureConstants = {
         DEFAULT_GESTURES,

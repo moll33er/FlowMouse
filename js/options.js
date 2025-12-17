@@ -36,6 +36,8 @@
         elements.status = document.getElementById('status');
         elements.syncText = document.getElementById('syncText');
         elements.syncTime = document.getElementById('syncTime');
+        elements.gestureButton = document.getElementById('gestureButton');
+        elements.captureButton = document.getElementById('captureButton');
         document.getElementById('resetSettings').addEventListener('click', resetSettings);
         document.getElementById('exportSettings').addEventListener('click', exportSettings);
         document.getElementById('importSettings').addEventListener('click', () => document.getElementById('importFile').click());
@@ -43,6 +45,7 @@
         document.getElementById('addDomain').addEventListener('click', addDomainFromInput);
         document.getElementById('syncUpload').addEventListener('click', syncUpload);
         document.getElementById('syncDownload').addEventListener('click', syncDownload);
+        elements.captureButton.addEventListener('click', startCapture);
         elements.blacklistInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') addDomainFromInput();
         });
@@ -140,7 +143,8 @@
             enableGestureCustomization: elements.enableGestureCustomization.checked,
             gestures: gestures,
             blacklist: currentSettings.blacklist || [],
-            lastSyncTime: now
+            lastSyncTime: now,
+            gestureButton: currentSettings.gestureButton || 2
         };
         chrome.storage.sync.set(settings, () => {
             currentSettings = settings;
@@ -182,6 +186,7 @@
         elements.hudBgOpacity.value = currentSettings.hudBgOpacity;
         elements.hudTextColor.value = currentSettings.hudTextColor;
         elements.enableGestureCustomization.checked = currentSettings.enableGestureCustomization;
+        elements.gestureButton.value = getButtonName(currentSettings.gestureButton || 2);
         updateUIState();
         generateGestureGrid();
         renderBlacklist();
@@ -339,4 +344,25 @@
         };
         waitForI18n().then(init);
     });
+    function getButtonName(button) {
+        const names = { 0: msg('leftButton') || '左键', 1: msg('middleButton') || '中键', 2: msg('rightButton') || '右键' };
+        return names[button] || `按键${button}`;
+    }
+    let isCapturing = false;
+    function startCapture() {
+        if (isCapturing) return;
+        isCapturing = true;
+        elements.captureButton.textContent = msg('capturing') || '请按下鼠标按键...';
+        const handler = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            currentSettings.gestureButton = e.button;
+            elements.gestureButton.value = getButtonName(e.button);
+            isCapturing = false;
+            elements.captureButton.textContent = msg('captureButtonText') || '点击监听';
+            document.removeEventListener('mousedown', handler, true);
+            autoSave();
+        };
+        document.addEventListener('mousedown', handler, true);
+    }
 })();

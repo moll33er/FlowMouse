@@ -79,7 +79,8 @@
             hudBgOpacity: DEFAULT_SETTINGS.hudBgOpacity,
             hudTextColor: DEFAULT_SETTINGS.hudTextColor,
             trailColor: DEFAULT_SETTINGS.trailColor,
-            trailWidth: DEFAULT_SETTINGS.trailWidth
+            trailWidth: DEFAULT_SETTINGS.trailWidth,
+            gestureButton: DEFAULT_SETTINGS.gestureButton
         };
         function getActionName(pattern) {
             const action = SETTINGS.gestures[pattern] || DEFAULT_GESTURES[pattern];
@@ -171,7 +172,7 @@
             scrollRafId = requestAnimationFrame(step);
         }
         document.addEventListener('mousedown', (e) => {
-            if (e.button === 2) {
+            if (e.button === SETTINGS.gestureButton) {
                 gestureState.active = false;
                 gestureState.isRightButton = true;
                 gestureState.isDrag = false;
