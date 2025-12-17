@@ -4,6 +4,9 @@ class GestureVisualizer {
         this.ctx = null;
         this.trail = [];
         this.hud = null;
+        this.pendingPoint = null;
+        this.rafId = null;
+        this.lastDrawnIndex = -1;
         this.settings = {
             hudBgColor: '#000000',
             hudBgOpacity: 70,
@@ -35,6 +38,8 @@ class GestureVisualizer {
             this.canvas.style.height = height + 'px';
             this.ctx = this.canvas.getContext('2d');
             this.ctx.scale(dpr, dpr);
+            this.lastDrawnIndex = -1;
+            if (this.trail.length > 0) this.draw();
         };
         updateSize();
         if (document.body) {
@@ -89,6 +94,7 @@ class GestureVisualizer {
         if (!this.canvas) this.init();
         this.canvas.style.opacity = '1';
         this.trail = [];
+        this.lastDrawnIndex = -1;
     }
     hide() {
         if (this.canvas) {
@@ -100,10 +106,27 @@ class GestureVisualizer {
             this.hud.style.transform = 'translate(-50%, -40%)';
         }
         this.trail = [];
+        this.lastDrawnIndex = -1;
+        if (this.rafId) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+        }
+        this.pendingPoint = null;
     }
     addPoint(x, y) {
         this.trail.push({ x, y });
-        this.draw();
+        if (this.trail.length > 500) {
+            this.trail.shift();
+            this.lastDrawnIndex = Math.max(0, this.lastDrawnIndex - 1);
+        }
+        this.pendingPoint = { x, y };
+        if (!this.rafId) {
+            this.rafId = requestAnimationFrame(() => {
+                this.drawIncremental();
+                this.rafId = null;
+                this.pendingPoint = null;
+            });
+        }
     }
     updateAction(text) {
         if (!this.hud) this.init();
@@ -144,6 +167,31 @@ class GestureVisualizer {
         ctx.arc(this.trail[0].x, this.trail[0].y, originRadius, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+        this.lastDrawnIndex = this.trail.length - 1;
+    }
+    drawIncremental() {
+        if (!this.ctx) return;
+        if (this.lastDrawnIndex < 0) {
+            this.draw();
+            return;
+        }
+        const startIdx = this.lastDrawnIndex;
+        const endIdx = this.trail.length - 1;
+        if (startIdx >= endIdx) return;
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.strokeStyle = this.settings.trailColor;
+        ctx.lineWidth = this.settings.trailWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(this.trail[startIdx].x, this.trail[startIdx].y);
+        for (let i = startIdx + 1; i <= endIdx; i++) {
+            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+        }
+        ctx.stroke();
+        ctx.restore();
+        this.lastDrawnIndex = endIdx;
     }
     cleanup() {
         if (this.canvas && this.canvas.parentNode) {
